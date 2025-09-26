@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${manutencao.id != null} ? 'Editar Manutenção' : 'Nova Manutenção'"></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-light bg-light border-bottom">
+    <div class="container">
+        <a class="navbar-brand text-dark" th:href="@{/manutencao}">Sistema de Manutenção</a>
+    </div>
+</nav>
+
+<main class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0" th:text="${manutencao.id != null} ? 'Editar Solicitação' : 'Nova Solicitação de Manutenção'"></h4>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{${manutencao.id != null} ? '/manutencao/edit/' + ${manutencao.id} : '/manutencao/create'}"
+                          th:object="${manutencao}" method="post">
+
+                        <!-- Título -->
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Título da Manutenção</label>
+                            <input type="text" class="form-control" id="title" th:field="*{title}" required>
+                            <div th:if="${#fields.hasErrors('title')}" class="text-danger" th:errors="*{title}"></div>
+                        </div>
+
+                        <!-- Descrição -->
+                        <div class="mb-3">
+                            <label for="descricao" class="form-label">Descrição do Problema</label>
+                            <textarea class="form-control" id="descricao" th:field="*{descricao}" rows="4" required></textarea>
+                            <div th:if="${#fields.hasErrors('descricao')}" class="text-danger" th:errors="*{descricao}"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                
+                                <div class="mb-3">
+                                    <label for="local" class="form-label">Local</label>
+                                    <input type="text" class="form-control" id="local" th:field="*{local}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <!-- Prioridade -->
+                                <div class="mb-3">
+                                    <label for="prioridade" class="form-label">Prioridade</label>
+                                    <select class="form-select" id="prioridade" th:field="*{prioridade}">
+                                        <option value="">Selecione a prioridade</option>
+                                        <option value="BAIXA">Baixa</option>
+                                        <option value="MÉDIA">Média</option>
+                                        <option value="ALTA">Alta</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <!-- Responsável (Solicitante) -->
+                                <div class="mb-3">
+                                    <label for="responsavel" class="form-label">Solicitante</label>
+                                    <input type="text" class="form-control" id="responsavel" th:field="*{responsavel}" required>
+                                    <div th:if="${#fields.hasErrors('responsavel')}" class="text-danger" th:errors="*{responsavel}"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <!-- Resolvido por -->
+                                <div class="mb-3">
+                                    <label for="resolvidoPor" class="form-label">Responsável pela Resolução</label>
+                                    <input type="text" class="form-control" id="resolvidoPor" th:field="*{resolvidoPor}" >
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prazo -->
+                        <div class="mb-3">
+                            <label for="deadline" class="form-label">Prazo para Conclusão</label>
+                            <input type="date" class="form-control" id="deadline" th:field="*{deadline}" required>
+                            <div th:if="${#fields.hasErrors('deadline')}" class="text-danger" th:errors="*{deadline}"></div>
+                        </div>
+
+                        <!-- Data de finalização (somente leitura na edição) -->
+                        <div th:if="${manutencao.id != null}" class="mb-3">
+                            <label for="finishedAt" class="form-label">Data de Finalização</label>
+                            <input type="date" class="form-control" id="finishedAt" th:field="*{finishedAt}" readonly>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <a th:href="@{/manutencao}" class="btn btn-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-primary">Salvar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

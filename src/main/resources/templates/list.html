@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sistema de Manutenção</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .solicitacao-item { 
+            background: white; 
+            border: 1px solid #dee2e6; 
+            border-radius: 8px;
+        }
+        .titulo-solicitacao { 
+            font-size: 1.2em; 
+            font-weight: 600;
+            color: #212529;
+        }
+        .descricao-solicitacao {
+            color: #6c757d;
+            line-height: 1.5;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        .detalhes-solicitacao {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 1rem;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-light bg-white border-bottom shadow-sm">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1 text-dark fs-3">Sistema de Manutenção</span>
+    </div>
+</nav>
+
+<main class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="text-dark mb-1">Solicitações de Manutenção</h2>
+        </div>
+        <a th:href="@{/manutencao/create}" class="btn btn-dark btn-lg">
+            + Nova Solicitação
+        </a>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(manutencoes)}">
+        <div th:each="m : ${manutencoes}" class="solicitacao-item mb-3 p-4">
+            <div class="row">
+                <div class="col-12">
+                    <div class="titulo-solicitacao mb-2" th:text="${m.title}"></div>
+                    <div class="descricao-solicitacao mb-3" th:text="${m.descricao}"></div>
+                    
+                    <div class="detalhes-solicitacao">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <span class="info-label">Local:</span>
+                                <span th:text="${m.local ?: 'Não informado'}" class="ms-2"></span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <span class="info-label">Prioridade:</span>
+                                <span th:if="${m.prioridade == 'ALTA'}" class="ms-2 text-danger fw-medium" th:text="${m.prioridade}"></span>
+                                <span th:if="${m.prioridade == 'MÉDIA'}" class="ms-2 text-warning fw-medium" th:text="${m.prioridade}"></span>
+                                <span th:if="${m.prioridade == 'BAIXA'}" class="ms-2 text-success fw-medium" th:text="${m.prioridade}"></span>
+                                <span th:if="${m.prioridade == null}" class="ms-2 text-muted">Não definida</span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <span class="info-label">Solicitante:</span>
+                                <span class="ms-2" th:text="${m.responsavel}"></span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <span class="info-label">Responsável:</span>
+                                <span th:if="${m.resolvidoPor}" class="ms-2" th:text="${m.resolvidoPor}"></span>
+                                <span th:unless="${m.resolvidoPor}" class="ms-2 text-muted">Não atribuído</span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <span class="info-label">Prazo:</span>
+                                <span class="ms-2 fw-medium" th:text="${#temporals.format(m.deadline, 'dd/MM/yyyy')}"></span>
+                                <span th:if="${m.finishedAt == null and m.deadline.isBefore(T(java.time.LocalDate).now())}" 
+                                      class="badge bg-danger ms-2">Atrasado</span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <span class="info-label">Status:</span>
+                                <span th:if="${m.finishedAt}" class="ms-2 text-success fw-medium">Concluída</span>
+                                <span th:unless="${m.finishedAt}" class="ms-2 text-warning fw-medium">Pendente</span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <span class="info-label">Criado em:</span>
+                                <span class="ms-2 text-muted" th:text="${#temporals.format(m.createdAt, 'dd/MM/yyyy')}"></span>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <span class="info-label">Finalizado em:</span>
+                                <span th:if="${m.finishedAt}" class="ms-2 text-muted" th:text="${#temporals.format(m.finishedAt, 'dd/MM/yyyy')}"></span>
+                                <span th:unless="${m.finishedAt}" class="ms-2 text-muted">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botões abaixo do card -->
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-center">
+                            <div class="btn-group" role="group">
+                                <form th:action="@{/manutencao/finish/{id}(id=${m.id})}" method="POST">
+                                    <button type="submit" class="btn btn-success me-2" 
+                                            th:disabled="${m.finishedAt != null}">
+                                        Concluir
+                                    </button>
+                                </form>
+                                <a th:href="@{/manutencao/edit/{id}(id=${m.id})}" 
+                                   class="btn btn-outline-primary me-2"
+                                   th:classappend="${m.finishedAt} ? 'disabled' : ''">
+                                    Editar
+                                </a>
+                                <a th:href="@{/manutencao/delete/{id}(id=${m.id})}" 
+                                   class="btn btn-outline-danger">
+                                    Excluir
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Fim dos botões -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(manutencoes)}" class="text-center py-5">
+        <div class="py-5">
+            <h4 class="text-muted mb-3">Nenhuma solicitação cadastrada</h4>
+            <a th:href="@{/manutencao/create}" class="btn btn-dark btn-lg">
+                Criar Solicitação
+            </a>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
